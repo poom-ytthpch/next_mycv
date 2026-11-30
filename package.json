@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@vercel/blob": "2.9.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.4.10",
     "lucide-react": "^0.553.0",
@@ -29,5 +30,11 @@
     "eslint-config-next": "15.5.29",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "zod": "4.6.6",
+    "postcss": "8.5.23",
+    "source-map-js": "1.2.2",
+    "nanoid": "3.3.18"
   }
 }

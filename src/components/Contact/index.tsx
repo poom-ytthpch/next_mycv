@@ -3,7 +3,7 @@ import { FaGithub, FaLinkedin, FaLine } from "react-icons/fa";
 
 const socials = [
   { name: "GitHub", href: "https://github.com/poom-ytthpch", icon: FaGithub },
-  { name: "LinkedIn", href: "https://linkedin.com/in/poom-ytthpch", icon: FaLinkedin },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/poom-ytthpch", icon: FaLinkedin },
   { name: "LINE", href: "https://line.me/ti/p/TBDDcThpqb", icon: FaLine },
 ];
 

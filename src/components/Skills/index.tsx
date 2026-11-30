@@ -156,13 +156,13 @@ export default function Skills() {
     {
       title: "Databases & ORM",
       skills: [
-        { name: "SQL Server", icon: <SiMysql size={size} /> },
+        { name: "Microsoft SQL Server", icon: <SiMysql size={size} /> },
         { name: "Redis", icon: <SiRedis color="#D82C20" size={size} /> },
         { name: "MySQL", icon: <SiMysql color="#00758f" size={size} /> },
         { name: "MariaDB", icon: <SiMariadb color="#003545" size={size} /> },
         { name: "Prisma", icon: <SiPrisma color="#0C344B" size={size} /> },
         { name: "TypeORM", icon: <SiTypeorm color="#E83524" size={size} /> },
-        { name: "OracleDB", icon: <Code2 color="#F80000" size={size} /> },
+        { name: "Oracle Database", icon: <Code2 color="#F80000" size={size} /> },
         { name: "MongoDB", icon: <SiMongodb color="#47A248" size={size} /> },
         {
           name: "PostgreSQL",

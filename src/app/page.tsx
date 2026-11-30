@@ -6,7 +6,12 @@ import MyProjects from "@/components/Projects";
 import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
 
-export default function Home() {
+import { publicPortfolio } from "@/lib/portfolio-store";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const { projects } = await publicPortfolio();
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
@@ -24,7 +29,7 @@ export default function Home() {
               and cloud-native deployments across UAT and Production (PRD).
             </p>
             <div className="hero-actions">
-              <a href="/YutthapichaiCV.pdf" download className="action action-primary">
+              <a href="/YutthapichaiCV.pdf" download="Yutthapichai-Chaiwong_Resume.pdf" className="action action-primary">
                 <ArrowDownToLine size={18} aria-hidden="true" /> Download Resume
               </a>
               <a href="/Yutthapichai-Cover-Letter.pdf" download className="action action-secondary">
@@ -47,7 +52,7 @@ export default function Home() {
           <span>02 <strong>Distributed systems & data</strong></span>
           <span>03 <strong>Industrial IoT</strong></span>
         </div>
-        <MyProjects />
+        <MyProjects projects={projects} />
         <Skills />
         <Contact />
       </main>
