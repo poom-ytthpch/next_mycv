@@ -3,7 +3,7 @@
 import Image from "next/image";
 import type { Project } from "@/lib/portfolio-data";
 import { FaGithub } from "react-icons/fa";
-import { ExternalLink, Lock, X, Maximize2 } from "lucide-react";
+import { ExternalLink, Globe, Lock, X, Maximize2 } from "lucide-react";
 import { JSX, useEffect, useRef, useState } from "react";
 import {
   SiNextdotjs,
@@ -98,10 +98,26 @@ export default function MyProjects({ projects }: { projects: Project[] }) {
                 })}
               </div>
             )}
-            {((!project.private && project.github) || project.links?.length) && (
+            {((!project.private && project.github) || Boolean(project.links?.length)) && (
               <div className="project-links">
+                {Boolean(project.links?.length) && (
+                  <div className="project-live-links">
+                    <div className="project-live-heading"><Globe size={17} aria-hidden="true" /><span>Live websites</span></div>
+                    <p className="project-live-description">Explore the actual websites and applications.</p>
+                    <div className="project-live-actions">
+                      {project.links?.map((link) => (
+                        <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="project-live-action">
+                          <span className="project-live-copy">
+                            <span className="project-live-label">{link.label}</span>
+                            <span className="project-live-cta">Visit website <span className="sr-only">(opens in a new tab)</span></span>
+                          </span>
+                          <ExternalLink size={19} aria-hidden="true" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {!project.private && project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-link"><FaGithub size={16} aria-hidden="true" /> View on GitHub <ExternalLink size={14} aria-hidden="true" /></a>}
-                {project.links?.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="text-link">{link.label} <ExternalLink size={14} aria-hidden="true" /></a>)}
               </div>
             )}
           </article>
