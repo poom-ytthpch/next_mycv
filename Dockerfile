@@ -8,7 +8,7 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN node --experimental-strip-types --test tests/portfolio-admin.test.mjs \
+RUN node --experimental-strip-types --test tests/*.test.mjs \
     && npx eslint src tests \
     && npm run build
 
