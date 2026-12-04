@@ -9,7 +9,7 @@ export default async function NotFound() {
       <p className="eyebrow">404</p>
       <h1>{t(locale, "Page not found")}</h1>
       <p>{t(locale, "The page you requested could not be found.")}</p>
-      <a href={"/?lang=" + locale} className="action action-primary">{t(locale, "Back to homepage")}</a>
+      <a href={"/" + locale} className="action action-primary">{t(locale, "Back to homepage")}</a>
     </main>
   );
 }

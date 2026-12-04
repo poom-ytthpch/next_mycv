@@ -13,8 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL("https://poom-ytthpch.info"),
     title, description,
-    alternates: { canonical: "/?lang=" + locale, languages: { en: "/?lang=en", th: "/?lang=th", "x-default": "/?lang=en" } },
-    openGraph: { title, description, type: "website", locale: locale === "th" ? "th_TH" : "en_US", alternateLocale: [locale === "th" ? "en_US" : "th_TH"], url: "/?lang=" + locale },
+    alternates: { canonical: "/" + locale, languages: { en: "/en", th: "/th", "x-default": "/en" } },
+    openGraph: { title, description, type: "website", locale: locale === "th" ? "th_TH" : "en_US", alternateLocale: [locale === "th" ? "en_US" : "th_TH"], url: "/" + locale },
     icons: { icon: "/yc_icon_2.png", shortcut: "/yc_icon_2.png", apple: "/yc_icon_2.png" },
   };
 }

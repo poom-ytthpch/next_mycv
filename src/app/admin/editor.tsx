@@ -140,7 +140,7 @@ export default function AdminEditor({ locale }: { locale: Locale }) {
         <div><p className="eyebrow">{t(locale, "PORTFOLIO ADMIN")}</p><h1>{t(locale, "Manage your portfolio.")}</h1></div>
         <div className="admin-actions">
           <LanguageSwitch locale={locale} confirmChange={auth || dirty ? t(locale, "Changing language reloads the page and signs you out. Continue?") : undefined} />
-          <Link href={"/?lang=" + locale} className="action action-secondary">{t(locale, "View website")}</Link>
+          <Link href={"/" + locale} className="action action-secondary">{t(locale, "View website")}</Link>
           {auth && <button type="button" onClick={logout} disabled={busy} className="action action-secondary">{t(locale, "Sign out")}</button>}
         </div>
       </header>

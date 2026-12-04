@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { localeCookie, localeHeader, parseLocale, resolveLocale } from "./lib/i18n";
 
 export function middleware(request: NextRequest) {
-  const requested = parseLocale(request.nextUrl.searchParams.get("lang"));
+  const pathLocale = parseLocale(request.nextUrl.pathname.replace(/^\//, ""));
+  const requested = pathLocale ?? parseLocale(request.nextUrl.searchParams.get("lang"));
   const locale = resolveLocale(requested, request.cookies.get(localeCookie)?.value);
   const headers = new Headers(request.headers);
   headers.set(localeHeader, locale);

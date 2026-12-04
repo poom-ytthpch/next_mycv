@@ -9,7 +9,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
       <p>{t(locale, "Please try again or return to the homepage.")}</p>
       <div className="hero-actions">
         <button onClick={reset} className="action action-primary">{t(locale, "Try again")}</button>
-        <a href={"/?lang=" + locale} className="action action-secondary">{t(locale, "Back to homepage")}</a>
+        <a href={"/" + locale} className="action action-secondary">{t(locale, "Back to homepage")}</a>
       </div>
     </main>
   );

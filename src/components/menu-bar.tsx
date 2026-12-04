@@ -20,7 +20,7 @@ export default function MenuBar({ locale }: { locale: Locale }) {
           <a href="#projects">{t(locale, "Projects")}</a>
           <a href="#skills">{t(locale, "Skills")}</a>
           <a href="#contact">{t(locale, "Contact")}</a>
-          <LanguageSwitch locale={locale} />
+          <LanguageSwitch locale={locale} portfolio />
           <button type="button" className="theme-toggle" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={t(locale, dark ? "Switch to light theme" : "Switch to dark theme")} title={t(locale, dark ? "Light theme" : "Dark theme")} disabled={!mounted}>
             {dark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
           </button>
