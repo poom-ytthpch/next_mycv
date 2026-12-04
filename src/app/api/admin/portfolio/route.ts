@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { BlobPreconditionFailedError, put } from "@vercel/blob";
+import { BlobPreconditionFailedError } from "@vercel/blob";
+import { PortfolioConflict } from "@/lib/local-portfolio-store";
 import { adminConfigured, validAdmin } from "@/lib/admin-auth";
-import { assetPath, readPortfolio, savePortfolio, storageReady } from "@/lib/portfolio-store";
+import { putAsset, readPortfolio, savePortfolio, storageReady } from "@/lib/portfolio-store";
 import { MAX_UPLOAD_SIZE, ValidationError, uploadExtension, validateProjects } from "@/lib/portfolio-validation";
 
 export const dynamic = "force-dynamic";
@@ -13,15 +14,15 @@ function authorize(request: Request) {
   const { ADMIN_USERNAME, ADMIN_PASSWORD } = process.env;
   if (!adminConfigured(ADMIN_USERNAME, ADMIN_PASSWORD)) return error("Admin credentials are not configured.", 503);
   if (!validAdmin(request.headers.get("authorization"), ADMIN_USERNAME, ADMIN_PASSWORD)) return error("Invalid credentials.", 401);
-  if (!storageReady()) return error("Connect a private Vercel Blob store first.", 503);
+  if (!storageReady()) return error("Portfolio storage is not configured.", 503);
   return null;
 }
 
 function storageFailure(cause: unknown) {
   if (cause instanceof ValidationError) return error(cause.message, 400);
-  if (cause instanceof BlobPreconditionFailedError) return error("Another edit was published. Sign in again to reload.", 409);
+  if (cause instanceof BlobPreconditionFailedError || cause instanceof PortfolioConflict) return error("Another edit was published. Sign in again to reload.", 409);
   console.error("Portfolio admin operation failed", cause instanceof Error ? cause.name : "UnknownError");
-  return error("Storage operation failed. Check Vercel Blob configuration and retry.", 502);
+  return error("Storage operation failed. Check portfolio storage configuration and retry.", 502);
 }
 
 export async function GET(request: Request) {
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
     if (file.size > MAX_UPLOAD_SIZE) return error("Maximum upload size is 4 MB.", 413);
     const ext = uploadExtension(new Uint8Array(await file.slice(0, 16).arrayBuffer()), file.type, action === "resume" ? "resume" : "image");
     const name = randomUUID() + "." + ext;
-    await put(assetPath(name), file, { access: "private", contentType: file.type, allowOverwrite: false });
+    await putAsset(name, file);
     if (action === "image") return json({ path: "/api/media/" + name });
     if (!current) return error("Invalid action.", 400);
     return json(await savePortfolio({ ...current.data, resume: name }, current.version));

@@ -1,5 +1,4 @@
-import { get } from "@vercel/blob";
-import { assetPath, publicPortfolio } from "@/lib/portfolio-store";
+import { getAsset, publicPortfolio } from "@/lib/portfolio-store";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -8,11 +7,11 @@ export async function GET() {
   const { resume } = await publicPortfolio();
   if (resume) {
     try {
-      const result = await get(assetPath(resume), { access: "private" });
-      if (result?.statusCode === 200) {
-        return new Response(result.stream, { headers: {
+      const stream = await getAsset(resume);
+      if (stream) {
+        return new Response(stream, { headers: {
           "Content-Type": "application/pdf",
-          "Content-Disposition": 'attachment; filename="Yutthapichai-Chaiwong_Resume.pdf"',
+          "Content-Disposition": 'attachment; filename="Yutthapichai_Chaiwong_CV.pdf"',
           "Cache-Control": "no-store",
           "X-Content-Type-Options": "nosniff",
         } });
