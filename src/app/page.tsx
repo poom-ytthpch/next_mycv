@@ -29,7 +29,7 @@ export default async function Home() {
               and cloud-native deployments across UAT and Production (PRD).
             </p>
             <div className="hero-actions">
-              <a href="/YutthapichaiCV.pdf" download="Yutthapichai-Chaiwong_Resume.pdf" className="action action-primary">
+              <a href="/YutthapichaiCV.pdf" download="Yutthapichai_Chaiwong_CV.pdf" className="action action-primary">
                 <ArrowDownToLine size={18} aria-hidden="true" /> Download Resume
               </a>
               <a href="/Yutthapichai-Cover-Letter.pdf" download className="action action-secondary">

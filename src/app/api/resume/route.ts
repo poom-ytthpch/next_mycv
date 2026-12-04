@@ -20,7 +20,7 @@ export async function GET() {
     } catch { console.error("Resume download unavailable; using bundled PDF."); }
   }
   return new Response(null, { status: 307, headers: {
-    Location: "/resume-default.pdf",
+    Location: "/Yutthapichai_Chaiwong_CV.pdf",
     "Cache-Control": "no-store",
   } });
 }
