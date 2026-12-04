@@ -218,3 +218,25 @@ a.contact-row:hover strong { color: var(--accent); }
   .admin-panel { padding: 16px; }
   .admin-link-row { grid-template-columns: 1fr; }
 }
+
+/* Locale controls and readable Thai typography; system Thai glyph fallback. */
+.language-switch { display: inline-flex; flex-shrink: 0; align-items: center; padding: 2px; border: 1px solid var(--control-line); border-radius: 9px; background: var(--surface); gap: 2px; }
+.language-switch a { color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1; padding: 9px 7px; border-radius: 6px; }
+.language-switch a[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
+.language-switch a:not([aria-current="true"]):hover { background: var(--surface-soft); color: var(--foreground); }
+html[lang="th"] body { font-family: "Noto Sans Thai", "Leelawadee UI", "Thonburi", "Tahoma", Arial, sans-serif; }
+html[lang="th"] .hero h1 { line-height: 1.25; letter-spacing: 0; }
+html[lang="th"] .hero-role, html[lang="th"] .section-heading h2, html[lang="th"] .project-card h3, html[lang="th"] .eyebrow, html[lang="th"] .contact-label, html[lang="th"] .admin-header h1 { letter-spacing: 0; }
+html[lang="th"] .action { white-space: normal; }
+@media (max-width: 600px) {
+  .nav-inner { flex-wrap: wrap; padding-block: 8px; }
+  .nav-links { flex: 1; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .language-switch a { padding: 8px 5px; }
+}
+@media (max-width: 360px) {
+  .nav-links { justify-content: flex-start; }
+  html { scroll-padding-top: 130px; }
+}
+
+.admin-link-row { grid-template-columns: 1fr 1fr 2fr auto; }
+@media (max-width: 600px) { .admin-link-row { grid-template-columns: 1fr; } }

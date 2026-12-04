@@ -1,4 +1,6 @@
 "use client";
+import { t, errorMessage, translateKnown, type Locale } from "@/lib/i18n";
+import LanguageSwitch from "@/components/language-switch";
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
@@ -26,7 +28,7 @@ function newProject(): Project {
 }
 const message = (error: unknown) => error instanceof Error ? error.message : "Request failed.";
 
-export default function AdminEditor() {
+export default function AdminEditor({ locale }: { locale: Locale }) {
   const [auth, setAuth] = useState("");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -61,7 +63,7 @@ export default function AdminEditor() {
   }
 
   function logout() {
-    if (dirty && !window.confirm("Discard unpublished project changes?")) return;
+    if (dirty && !window.confirm(t(locale, "Discard unpublished project changes?"))) return;
     setAuth("");
     setSnapshot(null);
     setProjects([]);
@@ -135,74 +137,78 @@ export default function AdminEditor() {
   return (
     <main className="site-shell admin-shell">
       <header className="admin-header">
-        <div><p className="eyebrow">PORTFOLIO ADMIN</p><h1>Manage your portfolio.</h1></div>
+        <div><p className="eyebrow">{t(locale, "PORTFOLIO ADMIN")}</p><h1>{t(locale, "Manage your portfolio.")}</h1></div>
         <div className="admin-actions">
-          <Link href="/" className="action action-secondary">View website</Link>
-          {auth && <button type="button" onClick={logout} disabled={busy} className="action action-secondary">Sign out</button>}
+          <LanguageSwitch locale={locale} confirmChange={auth || dirty ? t(locale, "Changing language reloads the page and signs you out. Continue?") : undefined} />
+          <Link href={"/?lang=" + locale} className="action action-secondary">{t(locale, "View website")}</Link>
+          {auth && <button type="button" onClick={logout} disabled={busy} className="action action-secondary">{t(locale, "Sign out")}</button>}
         </div>
       </header>
-      {error && <p role="alert" className="admin-message admin-error">{error}</p>}
-      {status && <p role="status" className="admin-message">{status}</p>}
+      {error && <p role="alert" className="admin-message admin-error">{errorMessage(locale, error)}</p>}
+      {status && <p role="status" className="admin-message">{translateKnown(locale, status)}</p>}
       {!auth || !snapshot ? (
         <form onSubmit={login} className="admin-panel admin-login">
-          <h2>Sign in</h2>
-          <p>Use the admin credentials configured in Vercel.</p>
-          <label>Username<input name="username" autoComplete="username" required maxLength={128} /></label>
-          <label>Password<input name="password" type="password" autoComplete="current-password" required maxLength={512} /></label>
-          <button className="action action-primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+          <h2>{t(locale, "Sign in")}</h2>
+          <p>{t(locale, "Use the configured admin credentials.")}</p>
+          <label>{t(locale, "Username")}<input name="username" autoComplete="username" required maxLength={128} /></label>
+          <label>{t(locale, "Password")}<input name="password" type="password" autoComplete="current-password" required maxLength={512} /></label>
+          <button className="action action-primary" disabled={busy}>{t(locale, busy ? "Signing in…" : "Sign in")}</button>
         </form>
       ) : (
         <>
           <section className="admin-panel">
-            <h2>Resume</h2>
-            <p>{snapshot.data.resume ? "An uploaded PDF is live." : "The bundled PDF is live."} Uploading a new PDF publishes it immediately.</p>
-            <a href="/YutthapichaiCV.pdf" target="_blank" rel="noreferrer" className="text-link">Download current resume</a>
+            <h2>{t(locale, "Resume")}</h2>
+            <p>{t(locale, snapshot.data.resume ? "An uploaded PDF is live." : "The bundled PDF is live.")} {t(locale, "Uploading a new PDF publishes it immediately.")}</p>
+            <a href="/YutthapichaiCV.pdf" target="_blank" rel="noreferrer" className="text-link">{t(locale, "Download current resume")}</a>
             <form onSubmit={uploadResume} className="admin-actions admin-upload">
-              <input type="file" name="resume" accept="application/pdf,.pdf" required disabled={busy} aria-label="Resume PDF" />
-              <button className="action action-primary" disabled={busy}>Upload resume</button>
+              <input type="file" name="resume" accept="application/pdf,.pdf" required disabled={busy} aria-label={t(locale, "Resume PDF")} />
+              <button className="action action-primary" disabled={busy}>{t(locale, "Upload resume")}</button>
             </form>
-            <p>PDF only, maximum 4 MB.</p>
+            <p>{t(locale, "PDF only, maximum 4 MB.")}</p>
           </section>
           <form onSubmit={publish} className="admin-panel">
             <div className="admin-header">
-              <div><h2>Projects ({projects.length})</h2><p>{dirty ? "Unpublished changes" : "Up to date"}</p></div>
+              <div><h2>{t(locale, "Projects")} ({projects.length})</h2><p>{t(locale, dirty ? "Unpublished changes" : "Up to date")}</p></div>
               <div className="admin-actions">
-                <button type="button" className="action action-secondary" disabled={busy || projects.length >= 40} onClick={() => { setProjects([...projects, newProject()]); setDirty(true); }}>Add project</button>
-                <button className="action action-primary" disabled={busy || !dirty}>{busy ? "Working…" : "Publish projects"}</button>
+                <button type="button" className="action action-secondary" disabled={busy || projects.length >= 40} onClick={() => { setProjects([...projects, newProject()]); setDirty(true); }}>{t(locale, "Add project")}</button>
+                <button className="action action-primary" disabled={busy || !dirty}>{t(locale, busy ? "Working…" : "Publish projects")}</button>
               </div>
             </div>
             <fieldset disabled={busy} className="admin-projects">
               {projects.map((project, index) => (
                 <details key={index} className="admin-project">
-                  <summary>{index + 1}. {project.name || "New project"}</summary>
+                  <summary>{index + 1}. {(locale === "th" ? project.nameTh || project.name : project.name) || t(locale, "New project")}</summary>
                   <div className="admin-fields">
-                    <label>Project name<input value={project.name} onChange={event => change(index, { name: event.target.value })} maxLength={180} /></label>
-                    <label>Description<textarea rows={4} value={project.description} onChange={event => change(index, { description: event.target.value })} maxLength={2500} /></label>
-                    <label>Technology stack (comma-separated)<textarea rows={2} value={project.stacks.join(",")} onChange={event => change(index, { stacks: event.target.value.split(",") })} /></label>
-                    <label>GitHub URL<input type="url" value={project.github} onChange={event => change(index, { github: event.target.value })} maxLength={500} /></label>
+                    <label>{t(locale, "Project name")}<input value={project.name} onChange={event => change(index, { name: event.target.value })} maxLength={180} /></label>
+                    <label>{t(locale, "Project name (Thai)")}<input lang="th" value={project.nameTh ?? ""} onChange={event => change(index, { nameTh: event.target.value })} maxLength={180} /></label>
+                    <label>{t(locale, "Description")}<textarea rows={4} value={project.description} onChange={event => change(index, { description: event.target.value })} maxLength={2500} /></label>
+                    <label>{t(locale, "Description (Thai)")}<textarea lang="th" rows={4} value={project.descriptionTh ?? ""} onChange={event => change(index, { descriptionTh: event.target.value })} maxLength={2500} /></label>
+                    <label>{t(locale, "Technology stack (comma-separated)")}<textarea rows={2} value={project.stacks.join(",")} onChange={event => change(index, { stacks: event.target.value.split(",") })} /></label>
+                    <label>{t(locale, "GitHub URL")}<input type="url" value={project.github} onChange={event => change(index, { github: event.target.value })} maxLength={500} /></label>
                     <div className="admin-actions">
-                      <label className="admin-checkbox"><input type="checkbox" checked={project.private} onChange={event => change(index, { private: event.target.checked })} /> Private source</label>
-                      <label className="admin-checkbox"><input type="checkbox" checked={project.employment === "Contract"} onChange={event => change(index, { employment: event.target.checked ? "Contract" : undefined })} /> Contract</label>
+                      <label className="admin-checkbox"><input type="checkbox" checked={project.private} onChange={event => change(index, { private: event.target.checked })} /> {t(locale, "Private source")}</label>
+                      <label className="admin-checkbox"><input type="checkbox" checked={project.employment === "Contract"} onChange={event => change(index, { employment: event.target.checked ? "Contract" : undefined })} /> {t(locale, "Contract")}</label>
                     </div>
-                    <h3>Project links</h3>
+                    <h3>{t(locale, "Project links")}</h3>
                     {(project.links ?? []).map((link, linkIndex) => (
                       <div className="admin-link-row" key={linkIndex}>
-                        <input aria-label="Link label" placeholder="Label" value={link.label} maxLength={80} onChange={event => change(index, { links: project.links?.map((l, i) => i === linkIndex ? { ...l, label: event.target.value } : l) })} />
-                        <input aria-label="Link URL" type="url" placeholder="https://…" value={link.href} maxLength={500} onChange={event => change(index, { links: project.links?.map((l, i) => i === linkIndex ? { ...l, href: event.target.value } : l) })} />
-                        <button type="button" className="action action-secondary" onClick={() => change(index, { links: project.links?.filter((_, i) => i !== linkIndex) })}>Remove</button>
+                        <input aria-label={t(locale, "Link label")} placeholder={t(locale, "Label")} value={link.label} maxLength={80} onChange={event => change(index, { links: project.links?.map((l, i) => i === linkIndex ? { ...l, label: event.target.value } : l) })} />
+                        <input lang="th" aria-label={t(locale, "Link label (Thai)")} placeholder={t(locale, "Label (Thai)")} value={link.labelTh ?? ""} maxLength={80} onChange={event => change(index, { links: project.links?.map((l, i) => i === linkIndex ? { ...l, labelTh: event.target.value } : l) })} />
+                        <input aria-label={t(locale, "Link URL")} type="url" placeholder="https://…" value={link.href} maxLength={500} onChange={event => change(index, { links: project.links?.map((l, i) => i === linkIndex ? { ...l, href: event.target.value } : l) })} />
+                        <button type="button" className="action action-secondary" onClick={() => change(index, { links: project.links?.filter((_, i) => i !== linkIndex) })}>{t(locale, "Remove")}</button>
                       </div>
                     ))}
-                    <button type="button" className="action action-secondary admin-start" disabled={(project.links?.length ?? 0) >= 12} onClick={() => change(index, { links: [...(project.links ?? []), { label: "", href: "" }] })}>Add link</button>
-                    <h3>Project images</h3>
+                    <button type="button" className="action action-secondary admin-start" disabled={(project.links?.length ?? 0) >= 12} onClick={() => change(index, { links: [...(project.links ?? []), { label: "", href: "" }] })}>{t(locale, "Add link")}</button>
+                    <h3>{t(locale, "Project images")}</h3>
                     <div className="admin-images">
                       {project.images.map((src, imageIndex) => (
                         <figure key={src}>
-                          <Image unoptimized src={src} alt={project.name + " image " + (imageIndex + 1)} width={160} height={100} />
-                          <button type="button" className="action action-secondary" onClick={() => change(index, { images: project.images.filter((_, i) => i !== imageIndex) })}>Remove</button>
+                          <Image unoptimized src={src} alt={(locale === "th" ? project.nameTh || project.name : project.name) + " " + t(locale, "image") + " " + (imageIndex + 1)} width={160} height={100} />
+                          <button type="button" className="action action-secondary" onClick={() => change(index, { images: project.images.filter((_, i) => i !== imageIndex) })}>{t(locale, "Remove")}</button>
                         </figure>
                       ))}
                     </div>
-                    <label>Upload image (PNG, JPEG, WebP; up to 4 MB)
+                    <label>{t(locale, "Upload image (PNG, JPEG, WebP; up to 4 MB)")}
                       <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy || project.images.length >= 24} onChange={event => {
                         const file = event.target.files?.[0];
                         event.target.value = "";
@@ -210,15 +216,15 @@ export default function AdminEditor() {
                       }} />
                     </label>
                     <div className="admin-actions">
-                      <button type="button" className="action action-secondary" disabled={index === 0} onClick={() => move(index, -1)}>Move up</button>
-                      <button type="button" className="action action-secondary" disabled={index === projects.length - 1} onClick={() => move(index, 1)}>Move down</button>
-                      <button type="button" className="action action-secondary" onClick={() => { if (window.confirm("Remove this project from the draft?")) { setProjects(projects.filter((_, i) => i !== index)); setDirty(true); } }}>Remove project</button>
+                      <button type="button" className="action action-secondary" disabled={index === 0} onClick={() => move(index, -1)}>{t(locale, "Move up")}</button>
+                      <button type="button" className="action action-secondary" disabled={index === projects.length - 1} onClick={() => move(index, 1)}>{t(locale, "Move down")}</button>
+                      <button type="button" className="action action-secondary" onClick={() => { if (window.confirm(t(locale, "Remove this project from the draft?"))) { setProjects(projects.filter((_, i) => i !== index)); setDirty(true); } }}>{t(locale, "Remove project")}</button>
                     </div>
                   </div>
                 </details>
               ))}
             </fieldset>
-            <div className="admin-actions"><button className="action action-primary" disabled={busy || !dirty}>Publish projects</button></div>
+            <div className="admin-actions"><button className="action action-primary" disabled={busy || !dirty}>{t(locale, "Publish projects")}</button></div>
           </form>
         </>
       )}

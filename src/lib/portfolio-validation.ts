@@ -46,6 +46,8 @@ export function validateProjects(value: unknown): Project[] {
     if (p.employment !== undefined && p.employment !== "Contract") throw new ValidationError("Invalid employment type.");
     return {
       name,
+      ...(p.nameTh !== undefined ? { nameTh: text(p.nameTh, 180, false) } : {}),
+      ...(p.descriptionTh !== undefined ? { descriptionTh: text(p.descriptionTh, 2500, false) } : {}),
       description: text(p.description, 2500),
       github: https(p.github, true),
       private: p.private,
@@ -54,7 +56,7 @@ export function validateProjects(value: unknown): Project[] {
       images: [...new Set(list(p.images, 24).map(imagePath))],
       links: list(p.links ?? [], 12).map((link) => {
         const l = record(link);
-        return { label: text(l.label, 80), href: https(l.href) };
+        return { label: text(l.label, 80), ...(l.labelTh !== undefined ? { labelTh: text(l.labelTh, 80, false) } : {}), href: https(l.href) };
       }),
     };
   });

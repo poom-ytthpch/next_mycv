@@ -1,3 +1,4 @@
+import { t, translateKnown, type Locale } from "@/lib/i18n";
 "use client";
 
 import { JSX } from "react";
@@ -50,19 +51,20 @@ type SkillType = {
 
 const SkillSection = ({
   title,
-  skills,
+  skills, locale,
 }: {
   title: string;
   skills: SkillType[];
+  locale: Locale;
 }) => {
   return (
     <section className="skill-group">
-      <h3>{title}</h3>
+      <h3>{translateKnown(locale, title)}</h3>
       <ul className="skill-list">
         {skills.map((skill) => (
           <li key={skill.name} className="skill-chip">
             <span className="skill-icon" aria-hidden="true">{skill.icon}</span>
-            <span>{skill.name}</span>
+            <span>{translateKnown(locale, skill.name)}</span>
           </li>
         ))}
       </ul>
@@ -70,7 +72,7 @@ const SkillSection = ({
   );
 };
 
-export default function Skills() {
+export default function Skills({ locale }: { locale: Locale }) {
   const size = 18;
 
   const sections = [
@@ -203,12 +205,12 @@ export default function Skills() {
   return (
     <section id="skills" className="portfolio-section">
       <div className="section-heading">
-        <div><p className="eyebrow">02 / TOOLKIT</p><h2>Technical skills.</h2></div>
-        <p>Tools and technologies across the full software lifecycle.</p>
+        <div><p className="eyebrow">{t(locale, "02 / TOOLKIT")}</p><h2>{t(locale, "Technical skills.")}</h2></div>
+        <p>{t(locale, "Tools and technologies across the full software lifecycle.")}</p>
       </div>
       <div className="skills-grid">
         {sections.map((section) => (
-          <SkillSection key={section.title} title={section.title} skills={section.skills} />
+          <SkillSection key={section.title} title={section.title} skills={section.skills} locale={locale} />
         ))}
       </div>
     </section>
