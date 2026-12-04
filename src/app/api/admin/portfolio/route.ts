@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { BlobPreconditionFailedError } from "@vercel/blob";
 import { PortfolioConflict } from "@/lib/local-portfolio-store";
-import { adminConfigured, validAdmin } from "@/lib/admin-auth";
+import { adminConfigured } from "@/lib/admin-auth";
+import { configuredCredentials, sameOrigin, sessionToken, sessions } from "@/lib/admin-session";
 import { putAsset, readPortfolio, savePortfolio, storageReady } from "@/lib/portfolio-store";
 import { MAX_UPLOAD_SIZE, ValidationError, uploadExtension, validateProjects } from "@/lib/portfolio-validation";
 
@@ -11,9 +12,9 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 const error = (message: string, status: number) => json({ error: message }, status);
 
 function authorize(request: Request) {
-  const { ADMIN_USERNAME, ADMIN_PASSWORD } = process.env;
-  if (!adminConfigured(ADMIN_USERNAME, ADMIN_PASSWORD)) return error("Admin credentials are not configured.", 503);
-  if (!validAdmin(request.headers.get("authorization"), ADMIN_USERNAME, ADMIN_PASSWORD)) return error("Invalid credentials.", 401);
+  const { username, password } = configuredCredentials();
+  if (!adminConfigured(username, password)) return error("Admin credentials are not configured.", 503);
+  if (!sessions.valid(sessionToken(request))) return error("Invalid credentials.", 401);
   if (!storageReady()) return error("Portfolio storage is not configured.", 503);
   return null;
 }
@@ -33,6 +34,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) return error("Invalid request origin.", 403);
   const denied = authorize(request);
   if (denied) return denied;
   if (Number(request.headers.get("content-length")) > MAX_UPLOAD_SIZE + 100_000) return error("Maximum upload size is 4 MB.", 413);

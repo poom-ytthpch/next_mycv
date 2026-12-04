@@ -2,7 +2,7 @@
 import { t, errorMessage, translateKnown, type Locale } from "@/lib/i18n";
 import LanguageSwitch from "@/components/language-switch";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { PortfolioData, Project } from "@/lib/portfolio-data";
@@ -11,10 +11,10 @@ import { MAX_UPLOAD_SIZE } from "@/lib/portfolio-validation";
 type Snapshot = { data: PortfolioData; version: string | null };
 const endpoint = "/api/admin/portfolio";
 
-async function api<T>(authorization: string, body?: FormData): Promise<T> {
+async function api<T>(body?: FormData): Promise<T> {
   const response = await fetch(endpoint, {
     method: body ? "POST" : "GET",
-    headers: { Authorization: authorization },
+    credentials: "same-origin",
     body,
     cache: "no-store",
   });
@@ -29,7 +29,12 @@ function newProject(): Project {
 const message = (error: unknown) => error instanceof Error ? error.message : "Request failed.";
 
 export default function AdminEditor({ locale }: { locale: Locale }) {
-  const [auth, setAuth] = useState("");
+  const [auth, setAuth] = useState(false);
+  useEffect(() => {
+    let active = true;
+    api<Snapshot>().then(next => { if (active) { setAuth(true); setSnapshot(next); setProjects(next.data.projects); } }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [busy, setBusy] = useState(false);
@@ -50,11 +55,16 @@ export default function AdminEditor({ locale }: { locale: Locale }) {
     event.preventDefault();
     const form = event.currentTarget;
     const fields = new FormData(form);
-    const credentials = String(fields.get("username")) + ":" + String(fields.get("password"));
-    const authorization = "Basic " + btoa(String.fromCharCode(...new TextEncoder().encode(credentials)));
     void run(async () => {
-      const next = await api<Snapshot>(authorization);
-      setAuth(authorization);
+      const response = await fetch("/api/admin/session", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: fields.get("username"), password: fields.get("password") }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.error ?? "Request failed.");
+      const next = result as Snapshot;
+      setAuth(true);
       setSnapshot(next);
       setProjects(next.data.projects);
       setDirty(false);
@@ -64,12 +74,14 @@ export default function AdminEditor({ locale }: { locale: Locale }) {
 
   function logout() {
     if (dirty && !window.confirm(t(locale, "Discard unpublished project changes?"))) return;
-    setAuth("");
-    setSnapshot(null);
-    setProjects([]);
-    setDirty(false);
-    setStatus("");
-    setError("");
+    void run(async () => {
+      const response = await fetch("/api/admin/session", { method: "DELETE", credentials: "same-origin", cache: "no-store" });
+      if (!response.ok) throw new Error("Request failed.");
+      setAuth(false);
+      setSnapshot(null);
+      setProjects([]);
+      setDirty(false);
+    });
   }
 
   function change(index: number, patch: Partial<Project>) {
@@ -103,7 +115,7 @@ export default function AdminEditor({ locale }: { locale: Locale }) {
     const file = new FormData(form).get("resume");
     if (!(file instanceof File)) return;
     void run(async () => {
-      const next = await api<Snapshot>(auth, fileForm("resume", file));
+      const next = await api<Snapshot>( fileForm("resume", file));
       setSnapshot(next);
       form.reset();
       setStatus("Resume published. The public download link now serves the uploaded PDF.");
@@ -112,7 +124,7 @@ export default function AdminEditor({ locale }: { locale: Locale }) {
 
   function uploadImage(index: number, file: File) {
     void run(async () => {
-      const result = await api<{ path: string }>(auth, fileForm("image", file));
+      const result = await api<{ path: string }>( fileForm("image", file));
       setProjects(previous => previous.map((project, i) => i === index ? { ...project, images: [...project.images, result.path] } : project));
       setDirty(true);
       setStatus("Image uploaded. Publish projects to show it on your portfolio.");
@@ -126,7 +138,7 @@ export default function AdminEditor({ locale }: { locale: Locale }) {
       body.set("action", "projects");
       body.set("version", snapshot?.version ?? "");
       body.set("projects", JSON.stringify(projects));
-      const next = await api<Snapshot>(auth, body);
+      const next = await api<Snapshot>( body);
       setSnapshot(next);
       setProjects(next.data.projects);
       setDirty(false);
@@ -139,7 +151,7 @@ export default function AdminEditor({ locale }: { locale: Locale }) {
       <header className="admin-header">
         <div><p className="eyebrow">{t(locale, "PORTFOLIO ADMIN")}</p><h1>{t(locale, "Manage your portfolio.")}</h1></div>
         <div className="admin-actions">
-          <LanguageSwitch locale={locale} confirmChange={auth || dirty ? t(locale, "Changing language reloads the page and signs you out. Continue?") : undefined} />
+          <LanguageSwitch locale={locale} confirmChange={dirty ? t(locale, "Discard unpublished project changes?") : undefined} />
           <Link href={"/" + locale} className="action action-secondary">{t(locale, "View website")}</Link>
           {auth && <button type="button" onClick={logout} disabled={busy} className="action action-secondary">{t(locale, "Sign out")}</button>}
         </div>
