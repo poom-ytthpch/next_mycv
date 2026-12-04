@@ -26,6 +26,12 @@ import {
   SiAntdesign,
 } from "react-icons/si";
 
+// Bundled screenshots have pre-generated, browser-native thumbnails. Avoid
+// runtime Next image optimization errors on fresh cache misses (400 responses).
+const thumbnailFor = (src: string) => {
+  const match = /^\/images\/(matchchemical|doccharge|booklibrary)\/([0-9]{2})\.png$/.exec(src);
+  return match ? "/images/thumbnails/" + match[1] + "/" + match[2] + ".jpg" : src;
+};
 const size = 22;
 
 const stackIcons: { [key: string]: JSX.Element } = {
@@ -91,7 +97,7 @@ export default function MyProjects({ projects }: { projects: Project[] }) {
                   const alt = project.name + " screenshot " + (i + 1);
                   return (
                     <button key={img} type="button" className="gallery-thumb" onClick={() => setActiveImage({ src: img, alt })} aria-label={"Enlarge " + alt}>
-                      <Image unoptimized={img.startsWith("/api/media/")} src={img} alt={alt} fill sizes="(max-width: 600px) 220px, 260px" className="gallery-image" />
+                      <Image unoptimized src={thumbnailFor(img)} alt={alt} fill sizes="(max-width: 600px) 220px, 260px" className="gallery-image" />
                       <span className="gallery-expand"><Maximize2 size={15} aria-hidden="true" /></span>
                     </button>
                   );
@@ -126,7 +132,7 @@ export default function MyProjects({ projects }: { projects: Project[] }) {
       <dialog ref={dialogRef} className="gallery-dialog" aria-label="Project screenshot preview" onClose={() => setActiveImage(null)} onClick={(event) => { if (event.target === event.currentTarget) closeGallery(); }}>
         {activeImage && <div className="gallery-preview">
           <button type="button" className="gallery-close" onClick={closeGallery} aria-label="Close screenshot"><X size={22} aria-hidden="true" /></button>
-          <Image unoptimized={activeImage.src.startsWith("/api/media/")} src={activeImage.src} alt={activeImage.alt} width={1200} height={800} className="preview-image" />
+          <Image unoptimized src={activeImage.src} alt={activeImage.alt} width={1200} height={800} className="preview-image" />
           <p>{activeImage.alt}</p>
         </div>}
       </dialog>

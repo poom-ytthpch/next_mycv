@@ -42,7 +42,7 @@ export default async function Home() {
           </div>
           <div className="hero-visual">
             <div className="portrait-frame">
-              <Image src="/images/yutthapichai.png" alt="Yutthapichai Chaiwong" width={400} height={400} priority className="portrait-image" />
+              <Image unoptimized src="/images/yutthapichai.png" alt="Yutthapichai Chaiwong" width={400} height={400} priority className="portrait-image" />
             </div>
             <div className="portrait-caption"><span>YUTTHAPICHAI CHAIWONG</span><span>Full-stack · Backend · IoT</span></div>
           </div>
