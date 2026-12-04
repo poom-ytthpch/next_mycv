@@ -74,6 +74,17 @@ export const defaultProjects: Project[] = [
     ],
   },
   {
+    name: "Daiki AI Pass — AI Chat & Model Access",
+    description: "AI chat and model-access platform with a public guest chat preview and an authenticated workspace. Developed a Next.js/React frontend and Go backend with Keycloak OIDC/RBAC, LiteLLM model gateway, streamed responses, and usage/quota controls using PostgreSQL and Redis.",
+    github: "",
+    private: true,
+    links: [
+      { label: "Try Daiki AI Pass (Guest Chat)", href: "https://daiki-aipass.matchchemical.co/chat" },
+    ],
+    stacks: ["NextJS", "React", "Go", "Keycloak", "LiteLLM", "PostgreSQL", "Redis", "Docker", "Kubernetes"],
+    images: ["/images/daiki-aipass/guest-chat.webp"],
+  },
+  {
     name: "Fresh Living — Product Management",
     employment: "Contract",
     description: "Administrative dashboards and product management features using Next.js, with Node.js and MongoDB APIs.",
