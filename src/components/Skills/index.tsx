@@ -1,5 +1,5 @@
-import { t, translateKnown, type Locale } from "@/lib/i18n";
 "use client";
+import { t, translateKnown, type Locale } from "@/lib/i18n";
 
 import { JSX } from "react";
 import { DiVisualstudio } from "react-icons/di";

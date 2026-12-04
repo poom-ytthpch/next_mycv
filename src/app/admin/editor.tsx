@@ -179,9 +179,9 @@ export default function AdminEditor({ locale }: { locale: Locale }) {
                 <details key={index} className="admin-project">
                   <summary>{index + 1}. {(locale === "th" ? project.nameTh || project.name : project.name) || t(locale, "New project")}</summary>
                   <div className="admin-fields">
-                    <label>{t(locale, "Project name")}<input value={project.name} onChange={event => change(index, { name: event.target.value })} maxLength={180} /></label>
+                    <label>{t(locale, "Project name (English)")}<input value={project.name} onChange={event => change(index, { name: event.target.value })} maxLength={180} /></label>
                     <label>{t(locale, "Project name (Thai)")}<input lang="th" value={project.nameTh ?? ""} onChange={event => change(index, { nameTh: event.target.value })} maxLength={180} /></label>
-                    <label>{t(locale, "Description")}<textarea rows={4} value={project.description} onChange={event => change(index, { description: event.target.value })} maxLength={2500} /></label>
+                    <label>{t(locale, "Description (English)")}<textarea rows={4} value={project.description} onChange={event => change(index, { description: event.target.value })} maxLength={2500} /></label>
                     <label>{t(locale, "Description (Thai)")}<textarea lang="th" rows={4} value={project.descriptionTh ?? ""} onChange={event => change(index, { descriptionTh: event.target.value })} maxLength={2500} /></label>
                     <label>{t(locale, "Technology stack (comma-separated)")}<textarea rows={2} value={project.stacks.join(",")} onChange={event => change(index, { stacks: event.target.value.split(",") })} /></label>
                     <label>{t(locale, "GitHub URL")}<input type="url" value={project.github} onChange={event => change(index, { github: event.target.value })} maxLength={500} /></label>
@@ -192,7 +192,7 @@ export default function AdminEditor({ locale }: { locale: Locale }) {
                     <h3>{t(locale, "Project links")}</h3>
                     {(project.links ?? []).map((link, linkIndex) => (
                       <div className="admin-link-row" key={linkIndex}>
-                        <input aria-label={t(locale, "Link label")} placeholder={t(locale, "Label")} value={link.label} maxLength={80} onChange={event => change(index, { links: project.links?.map((l, i) => i === linkIndex ? { ...l, label: event.target.value } : l) })} />
+                        <input aria-label={t(locale, "Link label (English)")} placeholder={t(locale, "Label")} value={link.label} maxLength={80} onChange={event => change(index, { links: project.links?.map((l, i) => i === linkIndex ? { ...l, label: event.target.value } : l) })} />
                         <input lang="th" aria-label={t(locale, "Link label (Thai)")} placeholder={t(locale, "Label (Thai)")} value={link.labelTh ?? ""} maxLength={80} onChange={event => change(index, { links: project.links?.map((l, i) => i === linkIndex ? { ...l, labelTh: event.target.value } : l) })} />
                         <input aria-label={t(locale, "Link URL")} type="url" placeholder="https://…" value={link.href} maxLength={500} onChange={event => change(index, { links: project.links?.map((l, i) => i === linkIndex ? { ...l, href: event.target.value } : l) })} />
                         <button type="button" className="action action-secondary" onClick={() => change(index, { links: project.links?.filter((_, i) => i !== linkIndex) })}>{t(locale, "Remove")}</button>

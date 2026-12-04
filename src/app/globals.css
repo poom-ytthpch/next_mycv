@@ -240,3 +240,7 @@ html[lang="th"] .action { white-space: normal; }
 
 .admin-link-row { grid-template-columns: 1fr 1fr 2fr auto; }
 @media (max-width: 600px) { .admin-link-row { grid-template-columns: 1fr; } }
+
+.locale-error-page { min-height: 70vh; display: grid; align-content: center; justify-items: start; gap: 18px; padding-block: 60px; }
+.locale-error-page h1 { font-size: clamp(30px, 5vw, 54px); line-height: 1.25; }
+.locale-error-page p { line-height: 1.7; color: var(--muted); }

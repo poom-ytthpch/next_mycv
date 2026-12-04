@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Poppins } from "next/font/google";
 import ThemeProvider from "@/components/theme-provider";
+import LocaleProvider from "@/components/locale-provider";
 import { t } from "@/lib/i18n";
 import { requestLocale } from "@/lib/request-locale";
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
@@ -22,7 +23,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className={poppins.className}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <LocaleProvider locale={locale}><ThemeProvider>{children}</ThemeProvider></LocaleProvider>
       </body>
     </html>
   );

@@ -14,7 +14,7 @@ export default function MenuBar({ locale }: { locale: Locale }) {
     <header className="site-header">
       <div className="site-shell nav-inner">
         <a href="#about" className="wordmark" aria-label={t(locale, "Yutthapichai home")}>
-          <span className="wordmark-symbol">YC</span><span className="wordmark-name">Yutthapichai<span>.</span></span>
+          <span className="wordmark-symbol">YC</span><span className="wordmark-name">{t(locale, "Yutthapichai")}<span>.</span></span>
         </a>
         <nav className="nav-links" aria-label={t(locale, "Main navigation")}>
           <a href="#projects">{t(locale, "Projects")}</a>
