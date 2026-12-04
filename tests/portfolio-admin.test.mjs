@@ -6,7 +6,8 @@ import { adminConfigured, validAdmin } from "../src/lib/admin-auth.ts";
 
 test("initial project data is valid and work entries have the intended contract labels", () => {
   const projects = validateProjects(defaultProjects);
-  assert.equal(projects.length, 8);
+  assert.equal(projects.length, 9);
+  assert.ok(projects.some(p => p.name.startsWith("Daiki AI Pass")));
   assert.equal(projects.filter(p => p.employment === "Contract").length, 5);
   assert.equal(projects.find(p => p.name.includes("Match Chemical")).employment, undefined);
 });
