@@ -146,7 +146,7 @@ export default function AdminEditor() {
       {!auth || !snapshot ? (
         <form onSubmit={login} className="admin-panel admin-login">
           <h2>Sign in</h2>
-          <p>Use the admin credentials configured in Vercel.</p>
+          <p>Use your configured admin credentials. Access this page only through a secure administrative connection.</p>
           <label>Username<input name="username" autoComplete="username" required maxLength={128} /></label>
           <label>Password<input name="password" type="password" autoComplete="current-password" required maxLength={512} /></label>
           <button className="action action-primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>

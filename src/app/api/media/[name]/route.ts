@@ -1,5 +1,4 @@
-import { get } from "@vercel/blob";
-import { assetPath, storageReady } from "@/lib/portfolio-store";
+import { getAsset, storageReady } from "@/lib/portfolio-store";
 import { imageNamePattern } from "@/lib/portfolio-validation";
 
 export const runtime = "nodejs";
@@ -8,10 +7,10 @@ export async function GET(_request: Request, context: { params: Promise<{ name: 
   const { name } = await context.params;
   if (!storageReady() || !imageNamePattern.test(name)) return new Response(null, { status: 404 });
   try {
-    const result = await get(assetPath(name), { access: "private" });
-    if (result?.statusCode !== 200) return new Response(null, { status: 404 });
+    const stream = await getAsset(name);
+    if (!stream) return new Response(null, { status: 404 });
     const type = name.endsWith(".png") ? "image/png" : name.endsWith(".jpg") ? "image/jpeg" : "image/webp";
-    return new Response(result.stream, { headers: {
+    return new Response(stream, { headers: {
       "Content-Type": type,
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
