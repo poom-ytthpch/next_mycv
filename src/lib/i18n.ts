@@ -36,6 +36,8 @@ export const thai = {
   "Light theme": "ธีมสว่าง",
   "Dark theme": "ธีมมืด",
   "Yutthapichai": "ยุทธพิชัย",
+  "Chaiwong": "ชัยวงษ์",
+  "Years of experience": "ปีประสบการณ์",
   "Page not found": "ไม่พบหน้าที่ต้องการ",
   "The page you requested could not be found.": "ไม่พบหน้าเว็บที่คุณต้องการเข้าชม",
   "Back to homepage": "กลับหน้าแรก",
