@@ -35,7 +35,7 @@ export default async function Home() {
         <section id="about" className="hero">
           <div className="hero-copy">
             <p className="eyebrow"><span className="eyebrow-dot" /> {t(locale, "SOFTWARE ENGINEER · THAILAND")}</p>
-            <h1>{t(locale, "Yutthapichai")}<br /><span>{t(locale, "Chaiwong")}</span></h1>
+            <h1><span className="hero-name-first">{t(locale, "Yutthapichai")}</span><span className="hero-name-last">{t(locale, "Chaiwong")}</span></h1>
             <p className="hero-role">{t(locale, "Full-Stack Software Engineer")}</p>
             <p className="hero-description">
               {t(locale, "5+ years of experience building enterprise applications, backend microservices, event-driven data integrations and industrial IoT platforms. Focused on reliable production systems, scalable APIs and cloud-native deployments across UAT and Production (PRD).")}

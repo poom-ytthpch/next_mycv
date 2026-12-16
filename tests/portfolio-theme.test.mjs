@@ -39,3 +39,14 @@ test('dark-first technical identity with existing public functions', () => {
   assert.match(page, /<Skills locale=\{locale\}/);
   assert.match(page, /<Contact locale=\{locale\}/);
 });
+
+test('hero name uses readable non-expanded font and stays on two intact lines', () => {
+  assert.match(page, /<span className="hero-name-first">\{t\(locale, "Yutthapichai"\)\}<\/span>/);
+  assert.match(page, /<span className="hero-name-last">\{t\(locale, "Chaiwong"\)\}<\/span>/);
+  const heading = css.match(/\.portfolio-public \.hero h1 \{([^}]+)\}/)?.[1] ?? '';
+  assert.match(heading, /font-family:\s*var\(--font-tech-sans\)/);
+  assert.match(heading, /font-weight:\s*700/);
+  assert.match(heading, /font-size:[^;]+cqi/);
+  assert.match(css, /\.portfolio-public \.hero-copy\s*\{[^}]*container-type:\s*inline-size/);
+  assert.match(css, /\.portfolio-public \.hero h1 span\s*\{[^}]*white-space:\s*nowrap/);
+});
